@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SHICA</title>
+  <style>
+    :root{
+      --purple:#3b1f6b;
+      --accent:#7b4dd6;
+      --muted:#7a7a86;
+      --bg:#f5f7fb;
+      --card:#ffffff;
+      --glass: rgba(255,255,255,0.6);
+      --accent-2: #1f8ef1;
+    }
+    *{box-sizing:border-box}
+    body{font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; margin:0; background:linear-gradient(180deg,var(--bg),#eef2fb); color:#111}
+    header{background:linear-gradient(90deg,var(--purple),var(--accent)); color:white; padding:14px 20px; display:flex; align-items:center; gap:18px}
+    .logo{font-weight:700; letter-spacing:0.6px; font-size:1.1rem}
+    nav{display:flex; gap:12px; align-items:center}
+    nav a{color:rgba(255,255,255,0.95); text-decoration:none; padding:8px 10px; border-radius:8px}
+    nav a:hover{background:rgba(255,255,255,0.06)}
+    .ml-auto{margin-left:auto}
+    .btn{background:white;color:var(--purple);border:none;padding:8px 12px;border-radius:8px;font-weight:600;cursor:pointer}
+    .chip{background:rgba(255,255,255,0.12);padding:6px 8px;border-radius:999px;font-size:0.9rem}
+
+    main{max-width:1100px;margin:18px auto;padding:0 16px}
+    .hero{display:grid;grid-template-columns:1fr 340px;gap:18px;align-items:start;margin-bottom:18px}
+    .card{background:var(--card);border-radius:12px;padding:14px;box-shadow:0 6px 18px rgba(20,20,60,0.06)}
+    .hero-left{padding:28px;background:linear-gradient(180deg, rgba(123,77,214,0.06), rgba(59,31,107,0.03));}
+    .hero-left h1{margin:0 0 8px;font-size:1.6rem;color:var(--purple)}
+    .match-tile{display:flex;align-items:center;justify-content:space-between;padding:12px;border-radius:10px;background:linear-gradient(90deg, #fff, rgba(123,77,214,0.02));}
+    .match-tile .teams{display:flex;gap:8px;align-items:center}
+    .badge{font-weight:700;color:var(--muted);font-size:0.9rem}
+
+    .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .section-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+    .table{width:100%;border-collapse:collapse}
+    .table th,.table td{padding:8px 6px;text-align:left;border-bottom:1px solid #eef1f8}
+    .table th{font-size:0.85rem;color:var(--muted)}
+
+    aside .card{position:sticky;top:18px}
+
+    /* Teams list */
+    .teams-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+    .team-card{padding:10px;border-radius:10px;display:flex;align-items:center;gap:10px;cursor:pointer}
+    .team-logo{width:40px;height:40px;border-radius:8px;background:linear-gradient(45deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;color:white;font-weight:700}
+
+    /* Modal */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(6,6,12,0.45);display:none;align-items:center;justify-content:center}
+    .modal{background:var(--card);border-radius:12px;padding:18px;max-width:520px;width:92%}
+
+    /* Responsive */
+    @media (max-width:860px){
+      .hero{grid-template-columns:1fr;}
+      .grid-3{grid-template-columns:1fr}
+    }
+
+    /* small helpers */
+    .muted{color:var(--muted);font-size:0.9rem}
+    .center{display:flex;align-items:center;justify-content:center}
+    input,select,textarea{padding:8px;border-radius:8px;border:1px solid #e6e9f2;width:100%}
+    .tabs{display:flex;gap:6px}
+    .tab{padding:8px 10px;border-radius:8px;background:#f6f7fb;cursor:pointer}
+    .tab.active{background:var(--accent);color:white}
+    .small{font-size:0.85rem}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">SHICA</div>
+    <nav>
+      <a href="#home" data-route>Home</a>
+      <a href="#fixtures" data-route>Fixtures</a>
+      <a href="#tables" data-route>Table</a>
+      <a href="#teams" data-route>Teams</a>
+      <a href="#stats" data-route>Stats</a>
+    </nav>
+    <div class="ml-auto"></div>
+    <div id="user-area" style="display:flex;gap:8px;align-items:center">
+      <div id="welcome" class="chip">Guest</div>
+      <button class="btn" id="loginBtn">Login</button>
+      <button class="btn" id="signupBtn">Sign up</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="card hero-left">
+        <h1>Upcoming Matchday</h1>
+        <p class="muted">Kickoff times shown in your local browser time.</p>
+        <div id="upcoming" style="margin-top:14px;display:flex;flex-direction:column;gap:10px"></div>
+
+        <div style="margin-top:18px" class="section-title">
+          <strong>Quick links</strong>
+          <div class="muted small">Interactive demo</div>
+        </div>
+        <div class="grid-3" style="margin-top:10px">
+          <div class="card small center">Live Scores</div>
+          <div class="card small center">Top Scorers</div>
+          <div class="card small center">Fantasy</div>
+        </div>
+      </div>
+
+      <aside>
+        <div class="card">
+          <div class="section-title">
+            <strong>League Table</strong>
+            <a href="#tables" data-route class="muted small">See full</a>
+          </div>
+          <table class="table" id="mini-table">
+            <thead><tr><th>#</th><th>Team</th><th>Pts</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </aside>
+    </section>
+
+    <section id="content-area">
+      <!-- Default home content -->
+      <div id="home" class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h2 style="margin:0">Latest News</h2>
+          <div class="muted small">Demo content</div>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:12px;flex-wrap:wrap">
+          <div class="card" style="flex:1;min-width:220px">Match report &rarr;</div>
+          <div class="card" style="flex:1;min-width:220px">Interview &rarr;</div>
+          <div class="card" style="flex:1;min-width:220px">Transfers &rarr;</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal / Login -->
+  <div class="modal-backdrop" id="modalRoot">
+    <div class="modal" id="modalContent"></div>
+  </div>
+
+  <template id="loginTpl">
+    <h3>Login</h3>
+    <div style="margin-top:8px">
+      <label>Username</label>
+      <input id="loginUser" />
+    </div>
+    <div style="margin-top:8px">
+      <label>Password</label>
+      <input id="loginPass" type="password" />
+    </div>
+    <div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end">
+      <button id="closeModal" class="btn small">Close</button>
+      <button id="doLogin" class="btn">Login</button>
+    </div>
+  </template>
+
+  <template id="signupTpl">
+    <h3>Create account</h3>
+    <div style="margin-top:8px">
+      <label>Username</label>
+      <input id="signupUser" />
+    </div>
+    <div style="margin-top:8px">
+      <label>Password</label>
+      <input id="signupPass" type="password" />
+    </div>
+    <div style="margin-top:8px">
+      <label>Are you a club owner? (optional)</label>
+      <select id="signupOwner">
+        <option value="">No</option>
+      </select>
+    </div>
+    <div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end">
+      <button id="closeModal2" class="btn small">Close</button>
+      <button id="doSignup" class="btn">Create</button>
+    </div>
+  </template>
+
+  <script>
+    // ----- Demo data & persistence using localStorage -----
+    const STORAGE_KEYS = { USERS:'mini_users_v1', TEAMS:'mini_teams_v1', FIX:'mini_fixtures_v1' };
+
+    const defaultTeams = [
+      {id:'MUN',name:'Man United', pts:66, logoText:'MU', owner:'', players:[{name:'J. Player',number:9}]},
+      {id:'MCI',name:'Man City', pts:78, logoText:'MC', owner:'owner1', players:[{name:'K. De Bruyne',number:17}]},
+      {id:'LIV',name:'Liverpool', pts:72, logoText:'LV', owner:'', players:[]},
+      {id:'CHE',name:'Chelsea', pts:54, logoText:'CH', owner:'', players:[]},
+      {id:'ARS',name:'Arsenal', pts:69, logoText:'AR', owner:'', players:[]}
+    ];
+
+    const defaultFixtures = [
+      {id:1,home:'MCI',away:'LIV',kick:'2025-09-27T14:00:00'},
+      {id:2,home:'MUN',away:'ARS',kick:'2025-09-27T16:30:00'},
+      {id:3,home:'CHE',away:'MCI',kick:'2025-09-28T18:00:00'}
+    ];
+
+    function read(key, fallback){ try{ const v = localStorage.getItem(key); return v? JSON.parse(v): fallback }catch(e){return fallback}}
+    function write(key, value){ localStorage.setItem(key, JSON.stringify(value)) }
+
+    // seed if needed
+    if(!read(STORAGE_KEYS.TEAMS)) write(STORAGE_KEYS.TEAMS, defaultTeams);
+    if(!read(STORAGE_KEYS.FIX)) write(STORAGE_KEYS.FIX, defaultFixtures);
+    if(!read(STORAGE_KEYS.USERS)) write(STORAGE_KEYS.USERS, [{username:'owner1',password:'pass',ownerOf:'MCI'}]);
+
+    // state
+    let state = { user: null, teams: read(STORAGE_KEYS.TEAMS), fixtures: read(STORAGE_KEYS.FIX) };
+
+    // ----- DOM helpers -----
+    const modalRoot = document.getElementById('modalRoot');
+    const modalContent = document.getElementById('modalContent');
+
+    function showModal(html){ modalContent.innerHTML = ''; modalContent.appendChild(html); modalRoot.style.display='flex' }
+    function closeModal(){ modalRoot.style.display='none'; modalContent.innerHTML=''; }
+
+    // ----- Auth UI -----
+    function renderAuth(){
+      const welcome = document.getElementById('welcome');
+      const loginBtn = document.getElementById('loginBtn');
+      const signupBtn = document.getElementById('signupBtn');
+      if(state.user){ welcome.textContent = state.user.username + (state.user.ownerOf? ' (owner of '+state.user.ownerOf+')':''); loginBtn.textContent='Logout'; signupBtn.style.display='none' }
+      else{ welcome.textContent='Guest'; loginBtn.textContent='Login'; signupBtn.style.display='inline-block' }
+    }
+
+    document.getElementById('loginBtn').addEventListener('click', ()=>{
+      if(state.user){ state.user=null; renderAuth(); return }
+      const tpl = document.getElementById('loginTpl').content.cloneNode(true);
+      showModal(tpl);
+      document.getElementById('closeModal').onclick = closeModal;
+      document.getElementById('doLogin').onclick = ()=>{
+        const u = document.getElementById('loginUser').value.trim();
+        const p = document.getElementById('loginPass').value;
+        const users = read(STORAGE_KEYS.USERS) || [];
+        const found = users.find(x=>x.username===u && x.password===p);
+        if(found){ state.user = found; closeModal(); renderAuth(); alert('Logged in as '+u) }
+        else alert('Invalid credentials')
+      }
+    })
+
+    document.getElementById('signupBtn').addEventListener('click', ()=>{
+      const tpl = document.getElementById('signupTpl').content.cloneNode(true);
+      // populate owners select
+      const teams = read(STORAGE_KEYS.TEAMS);
+      const select = tpl.querySelector('#signupOwner');
+      // add blank + team ids
+      teams.forEach(t=>{ const opt = document.createElement('option'); opt.value = t.id; opt.textContent = t.name; select.appendChild(opt) })
+      showModal(tpl);
+      document.getElementById('closeModal2').onclick = closeModal;
+      document.getElementById('doSignup').onclick = ()=>{
+        const u = document.getElementById('signupUser').value.trim();
+        const p = document.getElementById('signupPass').value.trim();
+        const ownerOf = document.getElementById('signupOwner').value || null;
+        if(!u||!p) return alert('enter username & password');
+        let users = read(STORAGE_KEYS.USERS) || [];
+        if(users.find(x=>x.username===u)) return alert('username taken');
+        const newUser = {username:u,password:p, ownerOf: ownerOf || null};
+        users.push(newUser); write(STORAGE_KEYS.USERS, users);
+        // if ownerOf selected, assign team owner
+        if(ownerOf){ const teams = read(STORAGE_KEYS.TEAMS); const t = teams.find(x=>x.id===ownerOf); if(t){ t.owner = u; write(STORAGE_KEYS.TEAMS, teams); state.teams = teams }}
+        state.user = newUser; closeModal(); renderAuth(); renderTeams(); renderMiniTable(); alert('Account created')
+      }
+    })
+
+    modalRoot.addEventListener('click', (e)=>{ if(e.target===modalRoot) closeModal() })
+
+    // ----- Render upcoming fixtures -----
+    function renderUpcoming(){
+      const container = document.getElementById('upcoming'); container.innerHTML='';
+      const fixtures = state.fixtures.sort((a,b)=> new Date(a.kick)-new Date(b.kick));
+      fixtures.slice(0,4).forEach(f=>{
+        const el = document.createElement('div'); el.className='match-tile';
+        const home = state.teams.find(t=>t.id===f.home) || {name:f.home};
+        const away = state.teams.find(t=>t.id===f.away) || {name:f.away};
+        el.innerHTML = `<div class="teams"><div style="display:flex;flex-direction:column"><strong>${home.name}</strong><span class="muted small">vs</span></div>
+                        <div style="display:flex;flex-direction:column;align-items:flex-end"><strong>${away.name}</strong><span class="muted small">${new Date(f.kick).toLocaleString()}</span></div></div>`;
+        container.appendChild(el);
+      })
+    }
+
+    // ----- Mini table -----
+    function renderMiniTable(){
+      const tbody = document.querySelector('#mini-table tbody'); tbody.innerHTML='';
+      const teams = [...state.teams].sort((a,b)=> b.pts - a.pts);
+      teams.slice(0,5).forEach((t,i)=>{
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${i+1}</td><td>${t.name}</td><td>${t.pts}</td>`;
+        tbody.appendChild(tr);
+      })
+    }
+
+    // ----- Teams page -----
+    function renderTeams(){
+      const area = document.getElementById('content-area');
+      area.innerHTML = `<div id="teamsPage" class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Clubs</h2><div class="muted">Click a club to view</div></div><div style="margin-top:12px" class="teams-list"></div></div>`;
+      const list = area.querySelector('.teams-list');
+      state.teams.forEach(t=>{
+        const el = document.createElement('div'); el.className='team-card card';
+        el.innerHTML = `<div class="team-logo">${t.logoText}</div><div style="flex:1"><strong>${t.name}</strong><div class="muted small">${t.id}</div></div><div class="muted small">${t.pts} pts</div>`;
+        el.onclick = ()=> openTeam(t.id);
+        list.appendChild(el);
+      })
+    }
+
+    function openTeam(teamId){
+      const team = state.teams.find(t=>t.id===teamId);
+      const area = document.getElementById('content-area');
+      area.innerHTML = `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div><h2 style="margin:0">${team.name}</h2><div class="muted">${team.id} — ${team.players.length} players</div></div><div><span class="chip">${team.pts} pts</span></div></div>
+        <div style="margin-top:12px" class="tabs"><div class="tab active" data-tab="pos">Table</div><div class="tab" data-tab="players">Players</div><div class="tab" data-tab="fixtures">Fixtures</div></div>
+        <div id="team-tab-content" style="margin-top:12px"></div>
+      </div>`;
+
+      const tabs = [...document.querySelectorAll('.tab')];
+      tabs.forEach(t=> t.addEventListener('click', ()=>{ tabs.forEach(x=>x.classList.remove('active')); t.classList.add('active'); renderTeamTab(teamId, t.dataset.tab) }));
+      renderTeamTab(teamId,'pos');
+    }
+
+    function renderTeamTab(teamId,tab){
+      const team = state.teams.find(t=>t.id===teamId);
+      const out = document.getElementById('team-tab-content');
+      if(tab==='pos'){
+        // show league table with highlight
+        const rows = [...state.teams].sort((a,b)=> b.pts - a.pts).map((t,i)=>`<tr ${t.id===teamId? 'style="background:linear-gradient(90deg, rgba(123,77,214,0.06),transparent)"':''}><td>${i+1}</td><td>${t.name}</td><td>${t.pts}</td></tr>`).join('');
+        out.innerHTML = `<table class="table"><thead><tr><th>#</th><th>Team</th><th>Pts</th></tr></thead><tbody>${rows}</tbody></table>`;
+      }else if(tab==='players'){
+        const list = team.players.map(p=>`<li>${p.number? ('#'+p.number+' '):'' } ${p.name}</li>`).join('')||'<li class="muted">No players yet</li>';
+        let addForm = '';
+        if(state.user && state.user.username === team.owner){
+          addForm = `<div style="margin-top:10px"><h4>Add player</h4><div style="display:flex;gap:8px"><input id="pName" placeholder="Name"/><input id="pNo" placeholder="No"/></div><div style="margin-top:8px"><button id="addPlayer" class="btn">Add</button></div></div>`;
+        } else if(state.user && state.user.ownerOf===teamId){
+          // alternate owner flag from signup
+          addForm = `<div style="margin-top:10px"><h4>Add player</h4><div style="display:flex;gap:8px"><input id="pName" placeholder="Name"/><input id="pNo" placeholder="No"/></div><div style="margin-top:8px"><button id="addPlayer" class="btn">Add</button></div></div>`;
+        } else {
+          addForm = `<div class="muted small" style="margin-top:10px">Log in as the club owner to add players.</div>`;
+        }
+        out.innerHTML = `<div><strong>Players</strong><ul>${list}</ul>${addForm}</div>`;
+        const btn = document.getElementById('addPlayer');
+        if(btn) btn.onclick = ()=>{
+          const name = document.getElementById('pName').value.trim(); const no = document.getElementById('pNo').value.trim();
+          if(!name) return alert('enter player name');
+          team.players.push({name,number:no||null});
+          // persist
+          const teams = read(STORAGE_KEYS.TEAMS);
+          const idx = teams.findIndex(x=>x.id===teamId); teams[idx]=team; write(STORAGE_KEYS.TEAMS, teams);
+          state.teams = teams; renderTeamTab(teamId,'players'); renderMiniTable();
+        }
+      } else if(tab==='fixtures'){
+        const rows = state.fixtures.filter(f=> f.home===teamId || f.away===teamId).map(f=>`<div class="card small">${f.home} vs ${f.away} — ${new Date(f.kick).toLocaleString()}</div>`).join('')||'<div class="muted">No upcoming matches</div>';
+        out.innerHTML = `<div><strong>Fixtures</strong><div style="margin-top:10px;display:flex;flex-direction:column;gap:8px">${rows}</div></div>`;
+      }
+    }
+
+    // ----- Fixtures page -----
+    function renderFixtures(){
+      const area = document.getElementById('content-area');
+      area.innerHTML = `<div class="card"><h2>Fixtures</h2><div style="margin-top:12px;display:flex;flex-direction:column;gap:8px" id="fix-list"></div></div>`;
+      const list = document.getElementById('fix-list');
+      state.fixtures.forEach(f=>{
+        const home = state.teams.find(t=>t.id===f.home) || {name:f.home};
+        const away = state.teams.find(t=>t.id===f.away) || {name:f.away};
+        const el = document.createElement('div'); el.className='card'; el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div><strong>${home.name} vs ${away.name}</strong><div class="muted small">${new Date(f.kick).toLocaleString()}</div></div><div><button class="btn small" data-id="${f.id}">Mark played</button></div></div>`;
+        list.appendChild(el);
+      })
+      // play handlers
+      list.querySelectorAll('button').forEach(b=> b.addEventListener('click', (ev)=>{ const id = Number(b.dataset.id); markPlayed(id) }))
+    }
+
+    function markPlayed(id){
+      const idx = state.fixtures.findIndex(f=>f.id===id); if(idx===-1) return; const f = state.fixtures[idx];
+      // ask for score
+      const h = prompt('Enter score for '+f.home+' (e.g. 2)'); const a = prompt('Enter score for '+f.away+' (e.g. 1)');
+      if(h===null || a===null) return;
+      const hs = Number(h); const as = Number(a);
+      if(isNaN(hs)||isNaN(as)) return alert('invalid scores');
+      // simple points assignment
+      const tHome = state.teams.find(t=>t.id===f.home); const tAway = state.teams.find(t=>t.id===f.away);
+      if(hs>as){ tHome.pts += 3 } else if(hs<as){ tAway.pts += 3 } else { tHome.pts +=1; tAway.pts +=1 }
+      // remove fixture
+      state.fixtures.splice(idx,1);
+      write(STORAGE_KEYS.FIX, state.fixtures); write(STORAGE_KEYS.TEAMS, state.teams);
+      renderFixtures(); renderMiniTable(); alert('Result recorded')
+    }
+
+    // ----- Table page -----
+    function renderTable(){
+      const area = document.getElementById('content-area');
+      const rows = [...state.teams].sort((a,b)=> b.pts - a.pts).map((t,i)=>`<tr><td>${i+1}</td><td>${t.name}</td><td>${t.pts}</td></tr>`).join('');
+      area.innerHTML = `<div class="card"><h2>League Table</h2><table class="table"><thead><tr><th>#</th><th>Team</th><th>Pts</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    }
+
+    // ----- Stats page (simple) -----
+    function renderStats(){
+      const area = document.getElementById('content-area');
+      const topScorers = [{name:'K. De Bruyne',goals:14},{name:'A. Player',goals:11}];
+      area.innerHTML = `<div class="card"><h2>Stats</h2><div style="display:flex;gap:12px"><div class="card" style="flex:1"><h4>Top scorers</h4><ol>${topScorers.map(s=>`<li>${s.name} — ${s.goals}</li>`).join('')}</ol></div><div class="card" style="flex:1"><h4>Clean sheets</h4><div class="muted">Demo content</div></div></div></div>`;
+    }
+
+    // ----- Router (hash) -----
+    function route(){
+      const h = location.hash.replace('#','') || 'home';
+      if(h==='teams') renderTeams();
+      else if(h==='fixtures') renderFixtures();
+      else if(h==='tables' || h==='table') renderTable();
+      else if(h==='stats') renderStats();
+      else { // home
+        document.getElementById('content-area').innerHTML = document.getElementById('home').outerHTML;
+      }
+    }
+
+    window.addEventListener('hashchange', route);
+
+    // initial render
+    renderAuth(); renderUpcoming(); renderMiniTable(); route();
+
+    // expose for debugging (optional)
+    window._mini = {state, write, read}
+  </script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-analytics.js";
+    import { 
+      getAuth, 
+      createUserWithEmailAndPassword, 
+      signInWithEmailAndPassword 
+    } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-auth.js";
+  
+    const firebaseConfig = {
+      apiKey: "AIzaSyDZyIV9g7VnOCppcyKJFa_P9CPwdglfsPI",
+      authDomain: "mahadi-5cd8b.firebaseapp.com",
+      projectId: "mahadi-5cd8b",
+      storageBucket: "mahadi-5cd8b.appspot.com", // ✅ corrected
+      messagingSenderId: "987636148081",
+      appId: "1:987636148081:web:213cd32dc71c8193ecb8d0",
+      measurementId: "G-Z3QJSQEPZD"
+    };
+  
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const analytics = getAnalytics(app);
+    const auth = getAuth(app);
+  
+    // Signup
+    document.getElementById("signup-btn").addEventListener("click", async () => {
+      const email = document.getElementById("signup-email").value;
+      const password = document.getElementById("signup-password").value;
+      try {
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        alert("✅ Signed up: " + userCredential.user.email);
+      } catch (error) {
+        alert("❌ " + error.message);
+      }
+    });
+  
+    // Login
+    document.getElementById("login-btn").addEventListener("click", async () => {
+      const email = document.getElementById("login-email").value;
+      const password = document.getElementById("login-password").value;
+      try {
+        const userCredential = await signInWithEmailAndPassword(auth, email, password);
+        alert("✅ Logged in: " + userCredential.user.email);
+      } catch (error) {
+        alert("❌ " + error.message);
+      }
+    });
+  </script>
+  
+</body>
+</html>
